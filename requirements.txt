@@ -2,7 +2,7 @@
 # Python 3.10-3.12 recommended (TensorFlow compatibility).
 # On Google Colab, tensorflow/numpy/pandas/matplotlib/scikit-learn/pillow are
 # pre-installed; you mainly need these for running the app/training locally.
-tensorflow>=2.15,<2.20
+tensorflow>=2.15  # reported run used 2.22.0 (tensorflow-cpu)
 streamlit>=1.32,<2.0
 numpy>=1.26,<3.0
 pandas>=2.0,<3.0

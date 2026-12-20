@@ -1,41 +1,46 @@
 # Resume & Interview Guide — Smart Campus Waste Classification
 
-> ⚠️ Fill in every `[YOUR_...]` placeholder from **your own** training run
-> (`outputs/metrics.json`) before using any of this. Do not copy metrics from
-> any other project — interviewers ask how you got the number, and "I trained
-> it in Colab, here is the confusion matrix" is the only answer that works.
+> The numbers below are from the actual training run recorded in
+> `outputs/metrics.json` (2026-12-20): **95.01% test accuracy**, weighted
+> precision 0.952 / recall 0.950 / F1 0.950 on 2,326 held-out test images.
+> Be able to explain *how* — MobileNetV2 transfer learning, not a CNN
+> trained from scratch. That honesty is what makes the number defensible.
 
-## Resume entry (paste-ready, after training)
+## Resume entry (paste-ready)
 
-**Waste Classification for Smart Campus Waste Management** | Python, CNN,
-TensorFlow, Keras, Streamlit, NumPy, Google Colab
-GitHub: https://github.com/ishac09/Smart-Campus-Waste-Classification *(update after pushing)*
+**Waste Classification for Smart Campus Waste Management** | Python,
+TensorFlow, Keras, CNN, Streamlit, NumPy
+GitHub: https://github.com/ishac09/Smart-Campus-Waste-Classification
 
-- Designed and trained a custom CNN in Python (TensorFlow/Keras) to classify
-  waste images into 12 categories (battery, biological, glass, cardboard,
-  clothes, metal, paper, plastic, shoes, trash, etc.) for smart-campus
-  segregation.
-- Preprocessed and analysed an imbalanced image dataset (~[YOUR_DATASET_SIZE]
-  images): resizing/normalisation, data augmentation, stratified
-  train/validation/test split and inverse-frequency class weights.
-- Achieved **[YOUR_ACCURACY]% test accuracy** (weighted precision
-  [YOUR_PRECISION], recall [YOUR_RECALL], F1 [YOUR_F1]) on [YOUR_TEST_COUNT]
-  held-out test images; analysed errors with a confusion matrix.
-- Developed an interactive Streamlit web app with image upload/camera input,
-  top-3 real-time predictions with confidence scores, per-category disposal
+- Built a waste-image classifier for smart-campus segregation covering 12
+  categories (battery, biological, brown/green/white glass, cardboard,
+  clothes, metal, paper, plastic, shoes, trash) using MobileNetV2 transfer
+  learning in TensorFlow/Keras (frozen ImageNet backbone, trained
+  classification head).
+- Preprocessed and analysed an imbalanced 15,520-image dataset:
+  deduplication (24 exact duplicates removed), stratified 70/15/15
+  train/validation/test split, resizing/normalisation, data augmentation
+  and inverse-frequency class weights.
+- Achieved **95.01% test accuracy** (weighted precision 0.952, recall
+  0.950, F1 0.950) on 2,326 held-out test images; error analysis via
+  confusion matrix showed transparent materials (white-glass, plastic,
+  green-glass) were the hardest classes.
+- Developed an interactive Streamlit web app with image upload/camera
+  input, top-3 predictions with confidence scores, per-category disposal
   recommendations, and a model-analytics page.
 
 **Shorter version (2 bullets):**
 
-- Built a custom CNN (TensorFlow/Keras, trained on Google Colab) classifying
-  waste into 12 categories; **[YOUR_ACCURACY]% test accuracy**, weighted F1
-  [YOUR_F1], with augmentation and class weights handling dataset imbalance.
+- Built a 12-category waste classifier (TensorFlow/Keras, MobileNetV2
+  transfer learning); **95.01% test accuracy**, weighted F1 0.950 on 2,326
+  held-out images, with augmentation and class weights handling dataset
+  imbalance.
 - Deployed it as a Streamlit app with image upload, top-3 predictions and
   disposal recommendations, plus an analytics page showing per-class metrics.
 
-**Skills line additions:** TensorFlow/Keras, CNNs, image classification,
-data augmentation, model evaluation (precision/recall/F1, confusion matrix),
-Streamlit, Google Colab.
+**Skills line additions:** TensorFlow/Keras, CNNs, transfer learning,
+image classification, data augmentation, model evaluation
+(precision/recall/F1, confusion matrix), Streamlit.
 
 ## 60-second pitch
 
@@ -43,16 +48,18 @@ Streamlit, Google Colab.
 don't know which category an item belongs to. I built a system that takes a
 photo of an item and classifies it into one of 12 waste categories — things
 like plastic, metal, the three glass colours, clothes, batteries — and then
-tells you how to dispose of it. I trained a custom CNN in TensorFlow/Keras on
-Google Colab using a public garbage-classification dataset of about
-[YOUR_DATASET_SIZE] images. The dataset is imbalanced — clothes has several
-times more images than brown glass — so I used class weights and data
-augmentation, and I evaluated on a held-out test set using weighted
-precision, recall and F1, not just accuracy. It reached [YOUR_ACCURACY]%
-test accuracy. Then I deployed it as a Streamlit app where you upload a photo
-and get the top-3 predictions with confidences and a disposal recommendation.
-The hardest classes were [YOUR_HARDEST_CLASSES, e.g. the glass colours],
-which makes sense because they differ mainly in tint."
+tells you how to dispose of it. I used transfer learning — a MobileNetV2
+backbone pretrained on ImageNet, frozen, with a classification head I
+trained in TensorFlow/Keras on a public garbage-classification dataset of
+15,520 images. The dataset is imbalanced — clothes has almost nine times
+more images than brown glass — so I used class weights and data
+augmentation, removed exact duplicate images before splitting, and
+evaluated on a held-out test set using weighted precision, recall and F1,
+not just accuracy. It reached 95.01% test accuracy on 2,326 test images.
+Then I deployed it as a Streamlit app where you upload a photo and get the
+top-3 predictions with confidences and a disposal recommendation. The
+hardest classes were white glass and plastic, which makes sense because
+transparent materials look alike under different lighting."
 
 ## Likely interview questions (and how to answer)
 
@@ -63,24 +70,32 @@ translation-tolerant and needs far fewer parameters than flattening pixels
 into a dense network or hand-engineering features.
 
 **Walk me through your architecture.**
-Input 224×224×3 → augmentation layers (training only) → four conv blocks
-(32/64/128/256 filters, two 3×3 convs each with batch norm + ReLU, max-pool,
-dropout) → global average pooling → 256-unit dense + dropout 0.5 → 12-way
-softmax. Filters double as spatial size halves, so deeper layers see larger,
-more abstract patterns. Global average pooling instead of flatten keeps the
-parameter count down.
+The reported model is transfer learning: input 224×224×3 → rescale to
+[-1, 1] → MobileNetV2 backbone pretrained on ImageNet (frozen, so its
+visual features are reused as-is) → global average pooling to a 1280-d
+embedding → 256-unit dense + dropout 0.5 → 12-way softmax. Only the head
+(~330k parameters) was trained, on cached embeddings plus two augmented
+copies of each training image, which is why it trains in minutes on CPU.
+The repo also contains a from-scratch custom CNN (four conv blocks,
+32→64→128→256 filters) as `--arch custom` / the Colab notebook — be clear
+that the 95.01% is the transfer-learning model, not that one. Why transfer
+learning? 15k images is small for training a deep CNN from scratch;
+ImageNet features (edges, textures, shapes) transfer well to waste items.
 
 **How did you handle class imbalance?**
-First I measured it (class-count chart in the notebook). Then inverse-
+First I measured it: clothes 5,325 images vs brown-glass 607. Then inverse-
 frequency class weights in `model.fit`, augmentation, and weighted
 precision/recall/F1 for evaluation so big classes can't hide poor performance
 on small ones. The per-class report shows exactly which rare classes suffer.
 
 **How did you prevent overfitting?**
-Augmentation, dropout (0.25 in blocks, 0.5 before the head), batch
-normalisation, early stopping on validation loss with best-weight restore,
-learning-rate reduction on plateau, and a separate test set touched only once
-at the end. Mention what your training curves actually showed.
+Augmentation, dropout 0.5 in the head, a frozen backbone (far fewer
+trainable parameters to overfit with), early stopping on validation loss
+with best-weight restore — it stopped at epoch 12 of 60 — learning-rate
+reduction on plateau, exact-duplicate removal before splitting, and a
+separate test set touched only once at the end. Training accuracy reached
+~98.8% vs ~95.1% validation, a small gap; the curves are in
+`outputs/training_history.svg`.
 
 **Precision vs recall — which matters here?**
 Precision: of the items predicted as X, how many really were X. Recall: of
@@ -96,10 +111,12 @@ decent while being useless. Weighted F1 and the confusion matrix show real
 behaviour per category.
 
 **What does the confusion matrix tell you?**
-Be ready with your actual top confusions — typically brown/green/white glass
-(colour tint under varied lighting) and paper vs cardboard (similar texture).
-Say what you'd try next: colour-focused augmentation, more glass examples,
-or transfer learning from a pretrained backbone (e.g. MobileNetV2).
+Your actual top confusions: white-glass → plastic (9 of 116), clothes →
+shoes (7), metal → white-glass (6), green-glass → plastic (6), plastic →
+white-glass (6). Transparent/reflective materials are the hard cases.
+Hardest F1: white-glass 0.842, plastic 0.860, green-glass 0.889. Easiest:
+clothes 0.990, trash 0.976, biological 0.973. Next steps: fine-tune the top
+backbone layers, colour-focused augmentation, more glass/plastic examples.
 
 **Why 224×224 and normalisation to [0, 1]?**
 224×224 is a standard input size balancing detail vs compute; normalising
@@ -114,30 +131,31 @@ rule-based disposal recommendation per category. If the model file is
 missing, the app shows a setup state rather than fake output.
 
 **What would you improve with more time?**
-Transfer learning, collecting campus-specific photos (domain shift is real —
-dataset photos are cleaner than a hostel dustbin), quantising the model for
-on-device inference, and a feedback loop where corrected predictions become
-new training data.
+Fine-tuning the top MobileNetV2 layers end-to-end (the code supports it:
+`--finetune-epochs`), collecting campus-specific photos (domain shift is
+real — dataset photos are cleaner than a hostel dustbin, so real-world
+accuracy will be lower than 95%), quantising the model for on-device
+inference, and a feedback loop where corrected predictions become new
+training data.
 
-## Your training checklist (do this yourself in Colab)
+## Status & your checklist
 
-- [ ] Create a free Kaggle account; download your API token (`kaggle.json`)
-      from Kaggle → Settings → API. Never commit it to GitHub.
-- [ ] Open `notebooks/waste_classification_colab.ipynb` in Colab, set the
-      runtime to GPU, run all cells.
-- [ ] Check the class-count chart — note the imbalance in your own words.
-- [ ] Let training run; watch val_accuracy/val_loss. Note whether early
-      stopping triggered and at which epoch.
-- [ ] Record from the final cells: test accuracy, weighted precision /
-      recall / F1, test image count, epochs trained.
-- [ ] Look at the confusion matrix: write down your top 2–3 confusions.
-- [ ] Download `cnn_model.keras`, `metrics.json`,
-      `classification_report.csv`, `confusion_matrix.png`,
-      `training_history.png`.
-- [ ] Put the model in `models/`, metrics/plots in `outputs/`, run
-      `streamlit run app.py`, and test it on 5 photos you take yourself.
-      Note where it fails — that's interview gold.
-- [ ] Fill the placeholders in `README.md` (Results) and in this guide.
-- [ ] Send the metrics (and model file if you want it in the repo — note it
-      may need Git LFS if over 100 MB) back to Muse for the README/resume
-      update and GitHub push.
+Training is **done** — the model (`models/cnn_model.keras`, 11 MB),
+metrics, classification report and plots are in the project, and the
+README/resume numbers above come from that run. What remains is making it
+yours:
+
+- [ ] Read `outputs/metrics.json` and the confusion matrix; be able to say
+      the headline numbers and top confusions without looking.
+- [ ] Run the app yourself: `pip install -r requirements.txt`, then
+      `streamlit run app.py` (the model is in the project zip; it is not
+      in git because of size — see `.gitignore`).
+- [ ] Test it on 5 photos you take yourself (a bottle, a battery, a shoe…).
+      Note where it fails — that's interview gold, and honest about the
+      gap between dataset photos and real campus waste.
+- [ ] Re-run training once yourself so you have seen it end to end:
+      `python src/train.py --data-dir <dataset> --arch mobilenetv2
+      --epochs 60 --augmented-copies 2` (CPU is fine, ~15 minutes), or the
+      custom-CNN Colab notebook on a GPU for comparison.
+- [ ] Practise the 60-second pitch above out loud, especially the
+      transfer-learning explanation.

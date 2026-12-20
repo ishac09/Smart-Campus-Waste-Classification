@@ -56,9 +56,10 @@ def setup_state() -> None:
         """
         **To enable predictions:**
 
-        1. Train the model in Google Colab using
-           `notebooks/waste_classification_colab.ipynb` (recommended — free GPU),
-           or locally with `python src/train.py --data-dir <dataset folder>`.
+        1. Train the model locally with
+           `python src/train.py --data-dir <dataset folder> --arch mobilenetv2`
+           (CPU is fine), or in Google Colab using
+           `notebooks/waste_classification_colab.ipynb`.
         2. Download / copy the trained `cnn_model.keras` into the `models/`
            folder of this project.
         3. Copy `metrics.json` and `classification_report.csv` into `outputs/`
@@ -71,7 +72,7 @@ def setup_state() -> None:
 def classify_page() -> None:
     st.header("Classify an item")
     st.write(
-        "Upload a photo of a waste item (or use your camera) and the CNN will "
+        "Upload a photo of a waste item (or use your camera) and the model will "
         "predict which of the 12 categories it belongs to, with a disposal "
         "recommendation."
     )
@@ -168,20 +169,19 @@ def about_page() -> None:
     st.header("About this project")
     st.markdown(
         """
-        A custom convolutional neural network (TensorFlow/Keras) trained to
-        classify campus waste into 12 categories — battery, biological,
-        brown glass, cardboard, clothes, green glass, metal, paper, plastic,
-        shoes, trash and white glass — so items can be routed to the right
-        bin or collection point.
+        A convolutional neural network (TensorFlow/Keras, MobileNetV2
+        transfer learning) trained to classify campus waste into 12
+        categories — battery, biological, brown glass, cardboard, clothes,
+        green glass, metal, paper, plastic, shoes, trash and white glass —
+        so items can be routed to the right bin or collection point.
 
         **Workflow:** photo → resize to 224×224 and normalise → CNN →
         top-3 categories with confidence → disposal recommendation.
 
-        Training is done in Google Colab (see
-        `notebooks/waste_classification_colab.ipynb`); this Streamlit app is
-        the deployment / demo layer. Evaluation uses a held-out test set and
-        reports accuracy plus weighted precision, recall and F1 — see the
-        Analytics page for the numbers from the actual training run.
+        This Streamlit app is the deployment / demo layer. Evaluation uses
+        a held-out test set and reports accuracy plus weighted precision,
+        recall and F1 — see the Analytics page for the numbers from the
+        actual training run.
         """
     )
 

@@ -1,0 +1,98 @@
+{
+  "test_accuracy": 0.9501289767841788,
+  "weighted_precision": 0.951646329445712,
+  "weighted_recall": 0.9501289767841788,
+  "weighted_f1": 0.95043182415971,
+  "test_images": 2326,
+  "epochs_trained": 12,
+  "class_names": [
+    "battery",
+    "biological",
+    "brown-glass",
+    "cardboard",
+    "clothes",
+    "green-glass",
+    "metal",
+    "paper",
+    "plastic",
+    "shoes",
+    "trash",
+    "white-glass"
+  ],
+  "images_per_class": {
+    "battery": 945,
+    "biological": 985,
+    "brown-glass": 607,
+    "cardboard": 891,
+    "clothes": 5325,
+    "green-glass": 629,
+    "metal": 769,
+    "paper": 1050,
+    "plastic": 865,
+    "shoes": 1977,
+    "trash": 697,
+    "white-glass": 780
+  },
+  "split_counts": {
+    "train": {
+      "battery": 661,
+      "biological": 689,
+      "brown-glass": 425,
+      "cardboard": 623,
+      "clothes": 3726,
+      "green-glass": 433,
+      "metal": 539,
+      "paper": 734,
+      "plastic": 605,
+      "shoes": 1383,
+      "trash": 487,
+      "white-glass": 543
+    },
+    "val": {
+      "battery": 142,
+      "biological": 148,
+      "brown-glass": 91,
+      "cardboard": 134,
+      "clothes": 799,
+      "green-glass": 89,
+      "metal": 115,
+      "paper": 158,
+      "plastic": 130,
+      "shoes": 297,
+      "trash": 105,
+      "white-glass": 114
+    },
+    "test": {
+      "battery": 142,
+      "biological": 148,
+      "brown-glass": 91,
+      "cardboard": 134,
+      "clothes": 799,
+      "green-glass": 92,
+      "metal": 114,
+      "paper": 158,
+      "plastic": 130,
+      "shoes": 297,
+      "trash": 105,
+      "white-glass": 116
+    }
+  },
+  "training_config": {
+    "architecture": "mobilenetv2",
+    "backbone": "MobileNetV2, ImageNet weights, frozen",
+    "image_size": [
+      224,
+      224
+    ],
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "seed": 42,
+    "layout": "single pool, stratified 70/15/15 split",
+    "duplicates_removed": 24,
+    "max_train_per_class": null,
+    "augmented_copies": 2,
+    "finetune_epochs": 0,
+    "dataset_source": "Garbage Classification (12 classes) by Mostafa Mohamed (Kaggle: mostafaabla/garbage-classification), downloaded 2026-12-20 from the public Hugging Face mirror UdaraChamidu/Garbage-Classification-with-12-classes (no license stated on the mirror; original Kaggle page lists Open Database for the database, contents copyright original authors). Dataset not redistributed.",
+    "tensorflow_version": "2.22.0"
+  }
+}
